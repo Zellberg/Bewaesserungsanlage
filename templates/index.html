@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Bewässerungssystem</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .status {
+            font-size: 1.1rem;
+        }
+        .small-time-input {
+            width: 5.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <h2 class="text-center mb-4">🌱 Bewässerungssystem</h2>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Status</h5>
+                    <p class="status">💧 <strong>Ventil:</strong> {{ valve_state }}</p>
+                    <p class="status">🌱 <strong>Sensor:</strong> {{ sensor_status }}</p>
+                    <p class="status">🕒 <strong>Letzte Bewässerung:</strong><br>
+                        {% if last_watering %}
+                            {{ last_watering | replace("T", " ") | slice(0, 16) }}
+                                                    {% else %}
+                            Keine
+                        {% endif %}
+                    </p>
+                    <p class="status"⚙️ <strong>Modus:</strong> 
+                        <span class="badge bg-{{ 'success' if config.auto_mode else 'secondary' }}">
+                            {{ "Automatik" if config.auto_mode else "Manuell" }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Manuelle Steuerung</h5>
+                    <form method="POST" class="d-flex justify-content-between">
+                        <button class="btn btn-danger" name="manual_off" type="submit">Ventil AUS</button>
+                        <button class="btn btn-success" name="manual_on" type="submit">Ventil EIN</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Einstellungen -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Einstellungen</h5>
+
+                    <!-- Gießdauer -->
+                    <form method="POST" class="mb-3">
+                        <label for="duration" class="form-label">⏳ Gießdauer (Sekunden):</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" name="duration" id="duration"
+                                   min="1" max="3600" value="{{ config.watering_duration }}">
+                            <button class="btn btn-primary btn-lg" name="set_duration" type="submit">Speichern</button>
+                        </div>
+                    </form>
+
+                    <!-- Zeitfenster -->
+                    <form method="POST" class="mb-3">
+                        <label class="form-label">🕰️ Zeitfenster:</label>
+                        <div class="row g-2">
+                            <div class="col-auto">
+                                <input type="time" class="form-control small-time-input" name="from"
+                                       value="{{ config.active_from }}">
+                            </div>
+                            <div class="col-auto">
+                                <input type="time" class="form-control small-time-input" name="until"
+                                       value="{{ config.active_until }}">
+                            </div>
+                            <div class="col">
+                                <button class="btn btn-primary btn-lg w-100" name="set_time" type="submit">
+                                    Speichern & Modus setzen
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-muted mt-1 d-block">
+                            Wird ein Zeitfenster gesetzt, wird der Automatikmodus aktiviert.
+                        </small>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-muted mt-5">
+        <small>© {{ datetime.utcnow().year }} Bewässerungssystem</small>
+    </footer>
+</div>
+</body>
+</html>

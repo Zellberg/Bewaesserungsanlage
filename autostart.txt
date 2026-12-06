@@ -1,0 +1,13 @@
+⚙️ 3. Automatischen Start beim Booten einrichten
+
+sudo nano /etc/systemd/system/bewaesserung.service
+
+Inhalt:
+
+[Unit]
+Description=Ein-Sensor Pflanzenbewässerung mit Webinterface
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /home/pi/bewaesserung/app.py
+WorkingDirectory=/home/pi/bewa
