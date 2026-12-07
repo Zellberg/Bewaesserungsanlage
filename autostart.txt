@@ -2,12 +2,25 @@
 
 sudo nano /etc/systemd/system/bewaesserung.service
 
-Inhalt:
+Inhalt (app.py enthält jetzt auch die Automatik, automatik.py wird nicht mehr benötigt):
 
 [Unit]
-Description=Ein-Sensor Pflanzenbewässerung mit Webinterface
+Description=Pflanzenbewaesserung mit Webinterface und Automatik
 After=network.target
 
 [Service]
 ExecStart=/usr/bin/python3 /home/pi/bewaesserung/app.py
-WorkingDirectory=/home/pi/bewa
+WorkingDirectory=/home/pi/bewaesserung
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+Wichtig: WorkingDirectory setzen, da config.json und status.json relative Pfade sind.
+Restart=always startet die Bewässerung nach einem Absturz automatisch neu.
+
+Danach aktivieren:
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now bewaesserung.service
