@@ -65,12 +65,17 @@ def main_loop():
                     save_status(status)
             else:
                 if get_valve_state():
-                    start = datetime.fromisoformat(status.get("last_watering", now.isoformat()))
-                    duration = timedelta(minutes=config.get("watering_duration", 10))
-                    if now - start >= duration:
+                    last = status.get("last_watering")
+                    if not last:
                         GPIO.output(RELAY_PIN, GPIO.LOW)
-                        status["last_watering"] = None
                         save_status(status)
+                    else:
+                        start = datetime.fromisoformat(last)
+                        duration = timedelta(seconds=config.get("watering_duration", 10))
+                        if now - start >= duration:
+                            GPIO.output(RELAY_PIN, GPIO.LOW)
+                            status["last_watering"] = None
+                            save_status(status)
         time.sleep(30)  # alle 30 Sekunden prüfen
 
 if __name__ == "__main__":

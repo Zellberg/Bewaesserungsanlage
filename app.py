@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for
-from datetime import datetime
+from datetime import datetime, timedelta
 import RPi.GPIO as GPIO
 import json
 #import datetime
@@ -80,11 +80,26 @@ def index():
             config["auto_mode"] = not config.get("auto_mode", True)
 
         elif "set_duration" in request.form:
-            config["watering_duration"] = int(request.form.get("duration", 10))
+            try:
+                duration = int(request.form.get("duration", 10))
+            except (TypeError, ValueError):
+                duration = 10
+            config["watering_duration"] = max(1, min(3600, duration))
 
         elif "set_time" in request.form:
-            config["active_from"] = request.form.get("from", "06:00")
-            config["active_until"] = request.form.get("until", "20:00")
+            try:
+                datetime.strptime(request.form.get("from", ""), "%H:%M")
+                active_from = request.form["from"]
+            except (ValueError, KeyError):
+                active_from = "06:00"
+            try:
+                datetime.strptime(request.form.get("until", ""), "%H:%M")
+                active_until = request.form["until"]
+            except (ValueError, KeyError):
+                active_until = "20:00"
+            config["active_from"] = active_from
+            config["active_until"] = active_until
+            config["auto_mode"] = True
 
         elif "manual_on" in request.form:
             GPIO.output(RELAY_PIN, GPIO.HIGH)
@@ -110,10 +125,13 @@ def index():
                 save_status(status)
         else:
             if get_valve_state():
-                # prüfen ob die Gießdauer abgelaufen ist
-                if status.get("last_watering"):
-                    start = datetime.fromisoformat(status["last_watering"])
-                    duration = datetime.timedelta(minutes=config.get("watering_duration", 10))
+                last = status.get("last_watering")
+                if not last:
+                    GPIO.output(RELAY_PIN, GPIO.LOW)
+                    save_status(status)
+                else:
+                    start = datetime.fromisoformat(last)
+                    duration = timedelta(seconds=config.get("watering_duration", 10))
                     if now - start >= duration:
                         GPIO.output(RELAY_PIN, GPIO.LOW)
                         status["last_watering"] = None
